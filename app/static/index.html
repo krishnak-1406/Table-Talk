@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TableTalk — Ask Your Data</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main>
+      <header class="topbar">
+        <span class="brand">TableTalk</span>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+          <span aria-hidden="true">☾</span><span id="theme-label">Dark mode</span>
+        </button>
+      </header>
+      <section class="hero">
+        <p class="eyebrow">TABLETALK</p>
+        <h1>Ask your data,<br /><em>in your own words.</em></h1>
+        <p class="subhead">Upload a spreadsheet, ask a question, and get a database-backed answer.</p>
+      </section>
+      <section class="card upload-card">
+        <label for="file" class="file-label"><span>Upload CSV or Excel</span><small>CSV, XLSX, XLS</small></label>
+        <input id="file" type="file" accept=".csv,.xlsx,.xls" />
+        <button id="upload" disabled>Analyze dataset</button>
+        <p id="upload-status" class="status"></p>
+      </section>
+      <section id="workspace" hidden>
+        <div class="dataset-bar card"><div><strong id="filename"></strong><span id="summary"></span></div><div id="columns" class="chips"></div></div>
+        <section class="card preview-card">
+          <div class="section-heading"><div><p class="eyebrow">DATASET PREVIEW</p><h2>First rows of your uploaded file</h2></div><span id="preview-count"></span></div>
+          <div id="preview-table" class="table-wrap"></div>
+        </section>
+        <section class="card query-card">
+          <label for="question">What would you like to know?</label>
+          <div class="ask-row"><input id="question" placeholder="e.g. Show the top 5 products by sales" /><button id="ask">Ask</button></div>
+          <p class="examples">Try: “How many records are in Delhi?” · “Average salary by department” · “Top 3 by sales”</p>
+          <p id="query-status" class="status"></p>
+        </section>
+        <section id="result" class="result-grid" hidden>
+          <article class="card answer"><p class="eyebrow">ANSWER</p><p id="answer"></p></article>
+          <article class="card"><details><summary>Generated safe SQL</summary><pre id="sql"></pre></details></article>
+          <article class="card table-card"><div id="result-table" class="table-wrap"></div></article>
+        </section>
+      </section>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
