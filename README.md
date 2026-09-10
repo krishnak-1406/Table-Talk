@@ -1,5 +1,7 @@
 # 🗣️ TableTalk
 
+***View Live : https://table-talk-rust.vercel.app/ ***
+
 ### **Ask your data. Get your answer.**
 
 **TableTalk** is a natural-language data analysis web application that lets users upload CSV or Excel files and ask questions about their data in plain English — without knowing SQL.
