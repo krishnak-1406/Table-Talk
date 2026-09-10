@@ -1,6 +1,6 @@
 # 🗣️ TableTalk
 
-### ***View Live : https://table-talk-rust.vercel.app/ ***
+### View Live : https://table-talk-rust.vercel.app/ 
 
 ### **Ask your data. Get your answer.**
 
