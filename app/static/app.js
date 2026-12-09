@@ -8,6 +8,7 @@ const queryStatus = document.querySelector('#query-status');
 const themeToggle = document.querySelector('#theme-toggle');
 const themeLabel = document.querySelector('#theme-label');
 let datasetId = null;
+let uploadedFile = null;
 
 const savedTheme = localStorage.getItem('tabletalk-theme');
 setTheme(savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
@@ -18,12 +19,15 @@ question.addEventListener('keydown', (event) => { if (event.key === 'Enter') ask
 themeToggle.addEventListener('click', () => setTheme(document.body.dataset.theme === 'dark' ? 'light' : 'dark'));
 
 async function upload() {
-  const body = new FormData(); body.append('file', fileInput.files[0]);
+  const file = fileInput.files[0];
+  if (!file) return;
+  const body = new FormData(); body.append('file', file);
   uploadButton.disabled = true; uploadStatus.textContent = 'Reading and profiling your data…';
   try {
     const response = await fetch('/api/upload', { method: 'POST', body });
     const data = await readJson(response);
     datasetId = data.dataset_id;
+    uploadedFile = file;
     document.querySelector('#filename').textContent = data.filename;
     document.querySelector('#summary').textContent = `${data.rows.toLocaleString()} rows · ${data.columns.length} columns`;
     document.querySelector('#columns').innerHTML = data.columns.map(c => `<span>${escapeHtml(c.name)} <i>${escapeHtml(c.type)}</i></span>`).join('');
@@ -34,16 +38,28 @@ async function upload() {
 }
 
 async function ask() {
-  if (!datasetId || !question.value.trim()) return;
+  const text = question.value.trim();
+  if (!datasetId || !text) return;
   askButton.disabled = true; queryStatus.textContent = 'Generating and validating a database query…';
   try {
-    const response = await fetch('/api/query', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({dataset_id: datasetId, question: question.value.trim()}) });
+    let response = await postQuery(datasetId, text);
+    if (response.status === 404 && uploadedFile) {
+      const body = new FormData(); body.append('file', uploadedFile);
+      const reuploadResponse = await fetch('/api/upload', { method: 'POST', body });
+      const reuploaded = await readJson(reuploadResponse);
+      datasetId = reuploaded.dataset_id;
+      response = await postQuery(datasetId, text);
+    }
     const data = await readJson(response);
     document.querySelector('#answer').textContent = data.answer;
     document.querySelector('#sql').textContent = data.sql;
     renderTable(data.rows, '#result-table'); document.querySelector('#result').hidden = false; queryStatus.textContent = '';
   } catch (error) { queryStatus.textContent = error.message; }
   askButton.disabled = false;
+}
+
+function postQuery(id, text) {
+  return fetch('/api/query', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({dataset_id: id, question: text}) });
 }
 
 async function readJson(response) { const data = await response.json(); if (!response.ok) throw new Error(data.detail || 'Something went wrong.'); return data; }

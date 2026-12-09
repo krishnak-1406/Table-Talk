@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import os
 import re
 import sqlite3
+import tempfile
 from pathlib import Path
 from uuid import uuid4
 
@@ -9,7 +11,31 @@ import pandas as pd
 
 from app.models import ColumnInfo, DatasetInfo
 
-DATA_DIR = Path("data")
+
+def _is_writable_dir(path: Path) -> bool:
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / f".write_check_{uuid4().hex}"
+        probe.touch()
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+
+
+def _resolve_data_dir() -> Path:
+    configured = os.environ.get("TABLETALK_DATA_DIR", "").strip()
+    if configured:
+        return Path(configured)
+    if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+        return Path(tempfile.gettempdir()) / "tabletalk"
+    local_dir = Path("data")
+    if _is_writable_dir(local_dir):
+        return local_dir
+    return Path(tempfile.gettempdir()) / "tabletalk"
+
+
+DATA_DIR = _resolve_data_dir()
 DATABASE_PATH = DATA_DIR / "tabletalk.db"
 TABLE_PREFIX = "dataset_"
 
@@ -33,7 +59,7 @@ def _clean_identifier(value: str, fallback: str) -> str:
 
 
 def connection() -> sqlite3.Connection:
-    DATA_DIR.mkdir(exist_ok=True)
+    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DATABASE_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute(
