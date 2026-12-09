@@ -152,7 +152,7 @@ def get_dataset(dataset_id: str) -> DatasetInfo:
     )
 
 
-def distinct_values(table_name: str, column: str, limit: int = 75) -> list[str]:
+def distinct_values(table_name: str, column: str, limit: int = 500) -> list[str]:
     with connection() as conn:
         values = conn.execute(
             f"SELECT DISTINCT {_quote(column)} FROM {_quote(table_name)} "

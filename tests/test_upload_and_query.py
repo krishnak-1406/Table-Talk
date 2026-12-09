@@ -61,3 +61,14 @@ def test_upload_and_query_sample_excel(monkeypatch, tmp_path):
     result = query.json()
     assert result["row_count"] == 1
     assert "matching records" in result["answer"]
+
+    for question in (
+        "Average salary by department",
+        "Top 3 by sales",
+        "Which department has the highest average salary?",
+        "Find departments where the average salary is greater than 60000",
+        "Find the second-highest salary",
+    ):
+        resp = client.post("/api/query", json={"dataset_id": payload["dataset_id"], "question": question})
+        assert resp.status_code == 200, f"{question!r} -> {resp.text}"
+        assert resp.json()["row_count"] >= 1
